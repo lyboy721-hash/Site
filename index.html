@@ -1,0 +1,1551 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduClass Lớp 9/1 — Trường THCS Trương Văn Ngư</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background-color: #f4f7fb;
+            color: #1e293b;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -8px rgba(37, 99, 235, 0.16);
+        }
+        .tab-active {
+            background-color: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="glass-header sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+                <!-- School & Class Identity -->
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-800 flex items-center justify-center text-white shadow-md shrink-0">
+                            <i class="fa-solid fa-graduation-cap text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h1 class="font-bold text-slate-800 text-base sm:text-lg leading-tight">
+                                    Trường THCS Trương Văn Ngư
+                                </h1>
+                                <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                                    Lớp 9/1
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500">Cổng thông tin quản lý lớp học • Đồng bộ thời gian thực</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="resetDemoData()" class="lg:hidden text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-1.5 border border-slate-200 shrink-0">
+                        <i class="fa-solid fa-rotate-right"></i> Reset dữ liệu mẫu
+                    </button>
+                </div>
+
+                <!-- 3 Portals Switcher -->
+                <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto">
+                    <button type="button" id="nav-portal-1" onclick="switchPortal(1)" class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+                        <i class="fa-solid fa-user-group"></i>
+                        <span>Trang 1: Phụ huynh & Học sinh</span>
+                    </button>
+                    <button type="button" id="nav-portal-2" onclick="switchPortal(2)" class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        <span>Phần 2: Giáo viên chủ nhiệm</span>
+                    </button>
+                    <button type="button" id="nav-portal-3" onclick="switchPortal(3)" class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Phần 3: Ban cán sự</span>
+                    </button>
+                </nav>
+
+                <!-- Reset Button (Desktop) -->
+                <div class="hidden lg:flex items-center">
+                    <button type="button" onclick="resetDemoData()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl font-semibold transition flex items-center gap-1.5 border border-slate-200">
+                        <i class="fa-solid fa-rotate-right"></i> Reset dữ liệu mẫu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28">
+        <!-- Rendered dynamically by JavaScript -->
+    </main>
+
+    <!-- Public Hosting Guide Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-xs text-slate-600">
+                <div class="space-y-1">
+                    <p class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-globe text-blue-600"></i>
+                        Hướng dẫn xuất bản trang web để mọi người mở qua đường dẫn (URL):
+                    </p>
+                    <p class="leading-relaxed text-slate-500">
+                        Lưu tệp này thành <code class="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-mono">index.html</code> rồi tải lên <strong>Netlify Drop</strong> (kéo thả trực tiếp tại app.netlify.com/drop) hoặc <strong>GitHub Pages / Vercel</strong> để nhận đường dẫn công khai <code class="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-mono">https://...</code> cho phụ huynh, học sinh, GVCN và ban cán sự truy cập.
+                    </p>
+                </div>
+                <div class="text-slate-400 shrink-0">
+                    EduClass Lớp 9/1 • Trường THCS Trương Văn Ngư
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Corner Floating Confirmation Button for Portal 1 -->
+    <div id="floating-confirm-wrapper" class="hidden fixed bottom-5 right-5 z-40 max-w-[92vw]">
+        <!-- Rendered dynamically when logged in on Portal 1 -->
+    </div>
+
+    <!-- Modal for Adding / Editing Student (Portal 2) -->
+    <div id="student-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="modal-title" class="text-lg font-bold text-slate-800">Thêm học sinh mới</h3>
+                <button type="button" onclick="closeStudentModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="student-form" onsubmit="saveStudentForm(event)" class="space-y-4">
+                <input type="hidden" id="edit-student-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Họ và tên học sinh *</label>
+                    <input type="text" id="input-student-name" required placeholder="VD: Nguyễn Anh Khôi B" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Họ tên Phụ huynh *</label>
+                    <input type="text" id="input-parent-name" required placeholder="VD: Nguyễn B" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tài khoản đăng nhập *</label>
+                        <input type="text" id="input-student-user" required placeholder="VD: anhkhoib91" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Mật khẩu *</label>
+                        <input type="text" id="input-student-pass" required placeholder="VD: anhkhoib91" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Phân quyền Ban cán sự</label>
+                    <select id="input-student-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm bg-white">
+                        <option value="">Không phân quyền Ban cán sự (Học sinh thường)</option>
+                        <option value="Lớp Trưởng">Lớp Trưởng</option>
+                        <option value="Lớp Phó Học Tập">Lớp Phó Học Tập</option>
+                        <option value="Lớp Phó Kĩ Luật">Lớp Phó Kĩ Luật</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Hủy bỏ</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-md transition">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. DEFAULT DATA & LOCALSTORAGE SYNCHRONIZATION (EDUCLASS_9_1_DATA_V12)
+        // =====================================================================
+        const STORAGE_KEY = 'EDUCLASS_9_1_DATA_V12';
+
+        let overviewChartInstance = null;
+
+        const DEFAULT_DATA = {
+            schoolName: "Trường THCS Trương Văn Ngư",
+            className: "Lớp 9/1",
+            teacher: {
+                fullName: "Cô Bùi Thị Thanh",
+                name: "Cô Bùi Thị Thanh",
+                username: "Bùi Thị Thanh",
+                password: "123",
+                roleLabel: "Giáo viên chủ nhiệm - Lớp 9/1 - Trường THCS Trương Văn Ngư"
+            },
+            students: [
+                {
+                    id: "stu-hoha91",
+                    studentName: "Hồ Nguyễn Ngọc Hà",
+                    parentName: "Hồ A",
+                    username: "hoha91",
+                    password: "hoha91",
+                    officerRole: null,
+                    parentViewedToday: false,
+                    parentViewedAt: null,
+                    studentViewedToday: false,
+                    studentViewedAt: null
+                },
+                {
+                    id: "stu-khaiduong91",
+                    studentName: "Lý Khải Dương",
+                    parentName: "Lý A",
+                    username: "khaiduong91",
+                    password: "khaiduong91",
+                    officerRole: null,
+                    parentViewedToday: false,
+                    parentViewedAt: null,
+                    studentViewedToday: false,
+                    studentViewedAt: null
+                },
+                {
+                    id: "stu-ngochan91",
+                    studentName: "Phạm Huỳnh Ngọc Hân",
+                    parentName: "Phạm A",
+                    username: "ngochan91",
+                    password: "ngochan91",
+                    officerRole: "Lớp Trưởng",
+                    parentViewedToday: false,
+                    parentViewedAt: null,
+                    studentViewedToday: false,
+                    studentViewedAt: null
+                },
+                {
+                    id: "stu-nhuquan91",
+                    studentName: "Trần Như Quan",
+                    parentName: "Trần A",
+                    username: "nhuquan91",
+                    password: "nhuquan91",
+                    officerRole: "Lớp Phó Học Tập",
+                    parentViewedToday: false,
+                    parentViewedAt: null,
+                    studentViewedToday: false,
+                    studentViewedAt: null
+                },
+                {
+                    id: "stu-anhkhoib91",
+                    studentName: "Nguyễn Anh Khôi B",
+                    parentName: "Nguyễn B",
+                    username: "anhkhoib91",
+                    password: "anhkhoib91",
+                    officerRole: "Lớp Phó Kĩ Luật",
+                    parentViewedToday: false,
+                    parentViewedAt: null,
+                    studentViewedToday: false,
+                    studentViewedAt: null
+                }
+            ],
+            notebooks: {
+                today: {
+                    dateLabel: "Hôm nay (Thứ Năm)",
+                    updatedBy: "Phạm Huỳnh Ngọc Hân (Lớp Trưởng)",
+                    updatedAt: "07:05 hôm nay",
+                    entries: [
+                        {
+                            period: "Tiết 1",
+                            subject: "Toán",
+                            teacher: "Thầy Minh Tuấn",
+                            homework: "Giải bài tập 18, 19, 21 SGK trang 112 về góc nội tiếp và tứ giác nội tiếp.",
+                            note: "Chuẩn bị bài cho ngày mai: Ôn tập chương Đường tròn, mang compa và thước đo góc."
+                        },
+                        {
+                            period: "Tiết 2",
+                            subject: "Ngữ văn",
+                            teacher: "Cô Mai Lan",
+                            homework: "Lập dàn ý chi tiết bài nghị luận về tinh thần tự học của học sinh THCS.",
+                            note: "Chuẩn bị bài cho ngày mai: Đọc trước đoạn trích 'Kiều ở lầu Ngưng Bích'."
+                        },
+                        {
+                            period: "Tiết 3",
+                            subject: "Tiếng Anh",
+                            teacher: "Cô Thu Hà",
+                            homework: "Hoàn thành Unit 6 Workbook (phần Grammar & Reading trang 48-50).",
+                            note: "Chuẩn bị bài cho ngày mai: Ôn tập câu điều kiện loại 1 và loại 2, học 15 từ vựng mới."
+                        },
+                        {
+                            period: "Tiết 4",
+                            subject: "Vật lý",
+                            teacher: "Thầy Quốc Bảo",
+                            homework: "Làm bài tập 14.1 đến 14.5 SBT về máy phát điện xoay chiều.",
+                            note: "Chuẩn bị bài cho ngày mai: Xem lại công thức tính công suất hao phí trên đường dây tải điện."
+                        },
+                        {
+                            period: "Tiết 5",
+                            subject: "Tin học",
+                            teacher: "Cô Ngọc Diệp",
+                            homework: "Lưu lại bài thực hành tạo bảng tính tổng hợp điểm thi đua lớp 9/1.",
+                            note: "Chuẩn bị bài cho ngày mai: Ôn tập kiến thức an toàn thông tin và bảo mật tài khoản."
+                        }
+                    ]
+                },
+                tomorrow: {
+                    dateLabel: "Ngày mai (Thứ Sáu)",
+                    updatedBy: "Trần Như Quan (Lớp Phó Học Tập)",
+                    updatedAt: "16:20 hôm nay",
+                    entries: [
+                        {
+                            period: "Tiết 1",
+                            subject: "Hóa học",
+                            teacher: "Thầy Đức Trọng",
+                            homework: "Hoàn thành chuỗi phản ứng điều chế kim loại từ oxit trong vở bài tập.",
+                            note: "Mang đầy đủ áo blouse, kính bảo hộ khi vào phòng thí nghiệm."
+                        },
+                        {
+                            period: "Tiết 2",
+                            subject: "Lịch sử & Địa lý",
+                            teacher: "Cô Thanh Hương",
+                            homework: "Tóm tắt các mốc lịch sử trọng điểm và đặc điểm vùng kinh tế Đông Nam Bộ.",
+                            note: "Chuẩn bị Atlat Địa lý Việt Nam và bảng nhóm."
+                        },
+                        {
+                            period: "Tiết 3",
+                            subject: "GDCD",
+                            teacher: "Cô Bùi Thị Thanh",
+                            homework: "Sưu tầm tình huống thực tế về trách nhiệm pháp lý và kỷ luật học đường.",
+                            note: "Thảo luận nhóm theo 4 tổ của Lớp 9/1."
+                        },
+                        {
+                            period: "Tiết 4",
+                            subject: "Công nghệ",
+                            teacher: "Thầy Hoàng Nam",
+                            homework: "Vẽ sơ đồ nguyên lý mạch điện chiếu sáng cơ bản vào vở thực hành.",
+                            note: "Kiểm tra dụng cụ lắp mạch điện đầu giờ."
+                        },
+                        {
+                            period: "Tiết 5",
+                            subject: "Thể dục",
+                            teacher: "Thầy Văn Hùng",
+                            homework: "Khởi động kỹ khớp cổ tay, cổ chân và ôn bài thể dục nhịp điệu.",
+                            note: "Mặc trang phục thể thao và mang giày bata đúng quy định."
+                        }
+                    ]
+                }
+            },
+            rewards: [
+                {
+                    id: "rw-1",
+                    scope: "individual",
+                    studentName: "Trần Như Quan",
+                    title: "Lớp Phó Học Tập - Hoàn thành xuất sắc sổ đầu bài và hỗ trợ học tập nhóm",
+                    detail: "Theo dõi sát sao việc ghi chép bài vở, hướng dẫn các bạn giải bài tập khó và hỗ trợ học tập nhóm hiệu quả suốt tuần.",
+                    points: "+10 điểm thi đua",
+                    weekLabel: "Tuần 12",
+                    author: "Cô Bùi Thị Thanh (GVCN)"
+                },
+                {
+                    id: "rw-2",
+                    scope: "individual",
+                    studentName: "Nguyễn Anh Khôi B",
+                    title: "Lớp Phó Kĩ Luật - Duy trì nề nếp, trực nhật đúng giờ",
+                    detail: "Duy trì nề nếp đầu giờ, nhắc nhở trang phục chuẩn mực và phụ trách trực nhật, sắp xếp lớp học sạch sẽ, đúng giờ.",
+                    points: "+10 điểm thi đua",
+                    weekLabel: "Tuần 12",
+                    author: "Phạm Huỳnh Ngọc Hân (Lớp Trưởng)"
+                },
+                {
+                    id: "rw-3",
+                    scope: "individual",
+                    studentName: "Phạm Huỳnh Ngọc Hân",
+                    title: "Lớp Trưởng - Điều hành lớp gương mẫu, kết nối tốt nề nếp học tập",
+                    detail: "Chủ động điều hành các hoạt động của Lớp 9/1 và phối hợp nhịp nhàng với ban cán sự.",
+                    points: "+10 điểm thi đua",
+                    weekLabel: "Tuần 12",
+                    author: "Cô Bùi Thị Thanh (GVCN)"
+                },
+                {
+                    id: "rw-4",
+                    scope: "collective",
+                    studentName: "Tập thể Lớp 9/1 - Trường THCS Trương Văn Ngư",
+                    title: "Tập thể lớp xuất sắc phong trào Thi đua Học tốt & Giữ gìn Nề nếp",
+                    detail: "Tập thể Lớp 9/1 - Trường THCS Trương Văn Ngư đạt tỷ lệ chuyên cần cao, giữ vệ sinh phòng học xanh - sạch - đẹp cả tuần.",
+                    points: "+25 điểm thi đua tập thể",
+                    weekLabel: "Tuần 12",
+                    author: "Cô Bùi Thị Thanh (GVCN)"
+                }
+            ],
+            violations: [
+                {
+                    id: "vl-1",
+                    studentName: "Lý Khải Dương",
+                    violationType: "Quên vở bài tập môn Vật lý",
+                    periodOrTime: "Tiết 4 - 09:50 hôm nay",
+                    note: "Đã được Lớp Phó Kĩ Luật nhắc nhở, cần bổ sung đầy đủ trước tiết học kế tiếp.",
+                    resolved: false,
+                    author: "Nguyễn Anh Khôi B (Lớp Phó Kĩ Luật)"
+                },
+                {
+                    id: "vl-2",
+                    studentName: "Hồ Nguyễn Ngọc Hà",
+                    violationType: "Nói chuyện riêng trong giờ giảng bài",
+                    periodOrTime: "Tiết 2 - 08:15 hôm nay",
+                    note: "Nhắc nhở tập trung nghe giảng và ghi chép đầy đủ nội dung bài học.",
+                    resolved: false,
+                    author: "Phạm Huỳnh Ngọc Hân (Lớp Trưởng)"
+                }
+            ]
+        };
+
+        let appData = loadAppData();
+
+        let session = {
+            activePortal: 1,
+            portal1: {
+                loggedInUser: null,
+                activeSection: 'login',
+                notebookDay: 'today',
+                rewardScope: 'all'
+            },
+            portal2: {
+                loggedIn: false,
+                activeTab: 'home',
+                notebookDay: 'today'
+            },
+            portal3: {
+                loggedInOfficer: null,
+                activeTab: 'home',
+                notebookTargetDay: 'today'
+            }
+        };
+
+        function loadAppData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        return {
+                            ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+                            ...parsed,
+                            schoolName: DEFAULT_DATA.schoolName,
+                            className: DEFAULT_DATA.className,
+                            students: Array.isArray(parsed.students) ? parsed.students : [],
+                            rewards: Array.isArray(parsed.rewards) ? parsed.rewards : [],
+                            violations: Array.isArray(parsed.violations) ? parsed.violations : []
+                        };
+                    }
+                }
+            } catch (err) {
+                console.error("Lỗi khi đọc localStorage:", err);
+            }
+            const fresh = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveAppDataToStorage(fresh);
+            return fresh;
+        }
+
+        function saveAppDataToStorage(dataObj) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
+            } catch (err) {
+                console.error("Lỗi khi lưu localStorage:", err);
+            }
+        }
+
+        function saveAppData() {
+            saveAppDataToStorage(appData);
+        }
+
+        function resetDemoData() {
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveAppData();
+            session.portal1.loggedInUser = null;
+            session.portal1.activeSection = 'login';
+            session.portal2.loggedIn = false;
+            session.portal2.activeTab = 'home';
+            session.portal3.loggedInOfficer = null;
+            session.portal3.activeTab = 'home';
+            showToast("Đã reset dữ liệu mẫu Lớp 9/1 - Trường THCS Trương Văn Ngư (V12)!", "info");
+            renderApp();
+        }
+
+        // =====================================================================
+        // 2. TOAST NOTIFICATION & NAVIGATION HELPERS
+        // =====================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const palette = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                info: 'bg-blue-600 text-white border-blue-500',
+                warning: 'bg-amber-500 text-white border-amber-400'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all duration-300 ${palette[type] || palette.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+                <span class="flex-1">${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(16px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function switchPortal(portalNumber) {
+            session.activePortal = portalNumber;
+            renderApp();
+        }
+
+        function updateHeaderNavUI() {
+            for (let i = 1; i <= 3; i++) {
+                const btn = document.getElementById(`nav-portal-${i}`);
+                if (!btn) continue;
+                if (i === session.activePortal) {
+                    btn.className = "flex-1 lg:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap tab-active";
+                } else {
+                    btn.className = "flex-1 lg:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/70";
+                }
+            }
+        }
+
+        function renderOverviewChart() {
+            try {
+                const canvas = document.getElementById('teacherOverviewChart');
+                if (!canvas || typeof Chart === 'undefined') return;
+
+                if (overviewChartInstance) {
+                    overviewChartInstance.destroy();
+                    overviewChartInstance = null;
+                }
+
+                const total = appData.students.length;
+                const parentViewed = appData.students.filter(s => s.parentViewedToday).length;
+                const studentViewed = appData.students.filter(s => s.studentViewedToday).length;
+                const unviewedParent = Math.max(0, total - parentViewed);
+                const officerCount = appData.students.filter(s => Boolean(s.officerRole)).length;
+
+                overviewChartInstance = new Chart(canvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['PH đã xem', 'PH chưa xem', 'HS đã xem', 'Ban cán sự', 'Vi phạm hôm nay'],
+                        datasets: [{
+                            label: 'Số lượng',
+                            data: [parentViewed, unviewedParent, studentViewed, officerCount, appData.violations.length],
+                            backgroundColor: [
+                                'rgba(16, 185, 129, 0.85)',
+                                'rgba(245, 158, 11, 0.85)',
+                                'rgba(59, 130, 246, 0.85)',
+                                'rgba(99, 102, 241, 0.85)',
+                                'rgba(244, 63, 94, 0.85)'
+                            ],
+                            borderRadius: 10,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { stepSize: 1 }
+                            }
+                        }
+                    }
+                });
+            } catch (err) {
+                console.error("Lỗi vẽ biểu đồ:", err);
+            }
+        }
+
+        function renderApp() {
+            try {
+                updateHeaderNavUI();
+                const main = document.getElementById('app-content');
+                const floatingWrapper = document.getElementById('floating-confirm-wrapper');
+                if (!main || !floatingWrapper) return;
+
+                floatingWrapper.classList.add('hidden');
+                floatingWrapper.innerHTML = '';
+
+                if (session.activePortal === 1) {
+                    main.innerHTML = renderPortal1();
+                    renderPortal1FloatingButton();
+                } else if (session.activePortal === 2) {
+                    main.innerHTML = renderPortal2();
+                    if (session.portal2.loggedIn && session.portal2.activeTab === 'home') {
+                        setTimeout(renderOverviewChart, 25);
+                    }
+                } else if (session.activePortal === 3) {
+                    main.innerHTML = renderPortal3();
+                }
+            } catch (err) {
+                console.error("Lỗi hiển thị giao diện:", err);
+                showToast("Đã xảy ra lỗi hiển thị giao diện.", "error");
+            }
+        }
+
+        // =====================================================================
+        // 3. TRANG 1: PHỤ HUYNH & HỌC SINH
+        // =====================================================================
+        function setPortal1Section(sec) {
+            session.portal1.activeSection = sec;
+            renderApp();
+        }
+
+        function setPortal1NotebookDay(day) {
+            session.portal1.notebookDay = day;
+            renderApp();
+        }
+
+        function setPortal1RewardScope(scope) {
+            session.portal1.rewardScope = scope;
+            renderApp();
+        }
+
+        function fillDemoPortal1(username, mode) {
+            const st = appData.students.find(s => s.username === username);
+            if (!st) return;
+            const roleRadios = document.querySelectorAll('input[name="p1-role"]');
+            const nameInput = document.getElementById('p1-displayname');
+            const userInput = document.getElementById('p1-username');
+            const passInput = document.getElementById('p1-password');
+            if (!nameInput || !userInput || !passInput) return;
+
+            const isParent = mode === 'parent';
+            roleRadios.forEach(r => {
+                r.checked = isParent ? (r.value === 'Phụ huynh') : (r.value === 'Học sinh');
+            });
+            nameInput.value = isParent ? st.parentName : st.studentName;
+            userInput.value = st.username;
+            passInput.value = st.password;
+        }
+
+        function handleLoginPortal1(e) {
+            e.preventDefault();
+            const checkedRadio = document.querySelector('input[name="p1-role"]:checked');
+            const roleType = checkedRadio ? checkedRadio.value : 'Phụ huynh';
+            const displayName = document.getElementById('p1-displayname').value.trim();
+            const username = document.getElementById('p1-username').value.trim();
+            const password = document.getElementById('p1-password').value.trim();
+
+            const student = appData.students.find(
+                s => s.username.toLowerCase() === username.toLowerCase() && s.password === password
+            );
+
+            if (!student) {
+                showToast("Tài khoản hoặc mật khẩu không đúng!", "error");
+                return;
+            }
+
+            session.portal1.loggedInUser = {
+                studentId: student.id,
+                studentName: student.studentName,
+                parentName: student.parentName,
+                displayName: displayName || (roleType === 'Phụ huynh' ? student.parentName : student.studentName),
+                roleType
+            };
+            session.portal1.activeSection = 'notebook';
+            showToast(`Chào mừng ${session.portal1.loggedInUser.displayName} (${roleType}) đã đăng nhập!`, "success");
+            renderApp();
+        }
+
+        function logoutPortal1() {
+            session.portal1.loggedInUser = null;
+            session.portal1.activeSection = 'login';
+            showToast("Đã đăng xuất khỏi Trang Phụ huynh & Học sinh.", "info");
+            renderApp();
+        }
+
+        function confirmViewedTodayPortal1() {
+            const user = session.portal1.loggedInUser;
+            if (!user) {
+                showToast("Vui lòng đăng nhập tại Mục 1 trước khi xác nhận đã xem!", "warning");
+                setPortal1Section('login');
+                return;
+            }
+
+            const idx = appData.students.findIndex(s => s.id === user.studentId);
+            if (idx === -1) return;
+
+            const now = new Date();
+            const timestamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} (${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()})`;
+
+            if (user.roleType === 'Phụ huynh') {
+                appData.students[idx].parentViewedToday = true;
+                appData.students[idx].parentViewedAt = timestamp;
+            } else {
+                appData.students[idx].studentViewedToday = true;
+                appData.students[idx].studentViewedAt = timestamp;
+            }
+
+            saveAppData();
+            showToast(`Đã ghi nhận "${user.displayName} (${user.roleType})" xác nhận đã xem thông tin hôm nay lúc ${timestamp}!`, "success");
+            renderApp();
+        }
+
+        function renderPortal1FloatingButton() {
+            const wrapper = document.getElementById('floating-confirm-wrapper');
+            const user = session.portal1.loggedInUser;
+            if (!user || !wrapper) return;
+
+            const student = appData.students.find(s => s.id === user.studentId);
+            if (!student) return;
+
+            const isParent = user.roleType === 'Phụ huynh';
+            const viewed = isParent ? Boolean(student.parentViewedToday) : Boolean(student.studentViewedToday);
+            const viewedAt = isParent ? student.parentViewedAt : student.studentViewedAt;
+
+            wrapper.classList.remove('hidden');
+            if (viewed) {
+                wrapper.innerHTML = `
+                    <div class="bg-emerald-600 text-white px-4 py-3 rounded-2xl shadow-xl border border-emerald-400 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-check-double text-lg"></i>
+                        </div>
+                        <div class="text-xs sm:text-sm">
+                            <p class="font-bold">Đã xác nhận đã xem thông tin hôm nay</p>
+                            <p class="text-emerald-100 text-xs">${user.displayName} (${user.roleType}) • ${viewedAt || 'Hôm nay'}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                wrapper.innerHTML = `
+                    <button type="button" onclick="confirmViewedTodayPortal1()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-blue-400 flex items-center gap-3 font-semibold text-sm transition transform hover:scale-105">
+                        <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </span>
+                        <div class="text-left">
+                            <span class="block leading-tight">Xác nhận đã xem thông tin hôm nay</span>
+                            <span class="block text-[11px] font-normal text-blue-100">Cập nhật trạng thái (${user.roleType})</span>
+                        </div>
+                    </button>
+                `;
+            }
+        }
+
+        function renderPortal1() {
+            const user = session.portal1.loggedInUser;
+            const sec = session.portal1.activeSection;
+
+            let html = `
+                <!-- Portal 1 Welcome Banner -->
+                <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 rounded-2xl p-6 text-white shadow-lg mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 bg-white/20 text-white text-xs font-semibold px-3 py-1 rounded-full mb-2">
+                                <i class="fa-solid fa-school"></i> ${appData.schoolName} • ${appData.className} • GVCN: ${appData.teacher.fullName}
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-bold">Trang 1: Phụ huynh & Học sinh</h2>
+                            <p class="text-blue-100 text-sm mt-1">Theo dõi thời khóa biểu, sổ báo bài, khen thưởng tuần và vi phạm trong ngày tại ${appData.schoolName}.</p>
+                        </div>
+                        ${user ? `
+                            <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-3.5 flex items-center justify-between md:justify-end gap-4">
+                                <div>
+                                    <p class="text-xs text-blue-100">Vai trò: <strong>${user.roleType}</strong></p>
+                                    <p class="font-bold text-sm">${user.displayName}</p>
+                                    <p class="text-xs text-blue-200">HS: ${user.studentName} • PH: ${user.parentName}</p>
+                                </div>
+                                <button type="button" onclick="logoutPortal1()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs font-semibold transition">
+                                    <i class="fa-solid fa-right-from-bracket"></i> Thoát
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="bg-white/15 border border-white/25 rounded-2xl px-4 py-3 text-xs text-blue-50 max-w-xs">
+                                <i class="fa-solid fa-circle-info mr-1"></i> Đăng nhập ở <strong>Mục 1</strong> để sử dụng nút <strong>Xác nhận đã xem thông tin hôm nay</strong>.
+                            </div>
+                        `}
+                    </div>
+                </div>
+
+                <!-- 4 Sections Navigation -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <button type="button" onclick="setPortal1Section('login')" class="text-left p-4 rounded-2xl border transition card-hover ${sec === 'login' ? 'bg-blue-600 text-white border-blue-600 shadow-lg' : 'bg-white text-slate-800 border-slate-200 hover:border-blue-300'}">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${sec === 'login' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}">Mục 1</span>
+                            <i class="fa-solid fa-right-to-bracket text-lg ${sec === 'login' ? 'text-white' : 'text-blue-500'}"></i>
+                        </div>
+                        <h3 class="font-bold text-base">Trang đăng nhập</h3>
+                        <p class="text-xs mt-1 ${sec === 'login' ? 'text-blue-100' : 'text-slate-500'}">Phụ huynh / Học sinh, tên, tài khoản & mật khẩu</p>
+                    </button>
+
+                    <button type="button" onclick="setPortal1Section('notebook')" class="text-left p-4 rounded-2xl border transition card-hover ${sec === 'notebook' ? 'bg-blue-600 text-white border-blue-600 shadow-lg' : 'bg-white text-slate-800 border-slate-200 hover:border-blue-300'}">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${sec === 'notebook' ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-600'}">Mục 2</span>
+                            <i class="fa-solid fa-book-open text-lg ${sec === 'notebook' ? 'text-white' : 'text-indigo-500'}"></i>
+                        </div>
+                        <h3 class="font-bold text-base">TKB & Sổ báo bài</h3>
+                        <p class="text-xs mt-1 ${sec === 'notebook' ? 'text-blue-100' : 'text-slate-500'}">Ngày hôm nay và ngày hôm sau</p>
+                    </button>
+
+                    <button type="button" onclick="setPortal1Section('rewards')" class="text-left p-4 rounded-2xl border transition card-hover ${sec === 'rewards' ? 'bg-blue-600 text-white border-blue-600 shadow-lg' : 'bg-white text-slate-800 border-slate-200 hover:border-blue-300'}">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${sec === 'rewards' ? 'bg-white/20 text-white' : 'bg-amber-50 text-amber-600'}">Mục 3</span>
+                            <i class="fa-solid fa-trophy text-lg ${sec === 'rewards' ? 'text-white' : 'text-amber-500'}"></i>
+                        </div>
+                        <h3 class="font-bold text-base">Khen thưởng tuần</h3>
+                        <p class="text-xs mt-1 ${sec === 'rewards' ? 'text-blue-100' : 'text-slate-500'}">Cá nhân học sinh & tập thể lớp</p>
+                    </button>
+
+                    <button type="button" onclick="setPortal1Section('violations')" class="text-left p-4 rounded-2xl border transition card-hover ${sec === 'violations' ? 'bg-blue-600 text-white border-blue-600 shadow-lg' : 'bg-white text-slate-800 border-slate-200 hover:border-blue-300'}">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${sec === 'violations' ? 'bg-white/20 text-white' : 'bg-rose-50 text-rose-600'}">Mục 4</span>
+                            <i class="fa-solid fa-clipboard-list text-lg ${sec === 'violations' ? 'text-white' : 'text-rose-500'}"></i>
+                        </div>
+                        <h3 class="font-bold text-base">Vi phạm trong ngày</h3>
+                        <p class="text-xs mt-1 ${sec === 'violations' ? 'text-blue-100' : 'text-slate-500'}">Danh sách học sinh vi phạm trong ngày</p>
+                    </button>
+                </div>
+            `;
+
+            if (sec === 'login') {
+                html += `
+                    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-lg">Mục 1: Trang đăng nhập Phụ huynh & Học sinh</h3>
+                                <p class="text-xs text-slate-500">Chọn vai trò, nhập tên phụ huynh hoặc tên học sinh, tài khoản và mật khẩu</p>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                        </div>
+
+                        <form onsubmit="handleLoginPortal1(event)" class="p-6 sm:p-8 space-y-5">
+                            <div class="bg-blue-50/80 border border-blue-100 rounded-xl p-3.5 space-y-2">
+                                <span class="block text-xs font-bold text-blue-800"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Điền nhanh tài khoản mẫu (Phụ huynh / Học sinh):</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                    ${appData.students.map(st => `
+                                        <button type="button" onclick="fillDemoPortal1('${st.username}', 'parent')" class="text-left text-xs bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg font-medium transition truncate">
+                                            PH ${st.parentName} (${st.username})
+                                        </button>
+                                        <button type="button" onclick="fillDemoPortal1('${st.username}', 'student')" class="text-left text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg font-medium transition truncate">
+                                            HS ${st.studentName} (${st.username})
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-2">Vai trò đăng nhập *</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="p1-role" value="Phụ huynh" checked class="peer sr-only">
+                                        <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 text-center text-sm font-semibold transition">
+                                            <i class="fa-solid fa-user-tie mr-1.5"></i> Phụ huynh
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="p1-role" value="Học sinh" class="peer sr-only">
+                                        <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 text-center text-sm font-semibold transition">
+                                            <i class="fa-solid fa-user-graduate mr-1.5"></i> Học sinh
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tên Phụ huynh hoặc Tên Học sinh *</label>
+                                <input type="text" id="p1-displayname" required placeholder="VD: Nguyễn B hoặc Nguyễn Anh Khôi B" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tài khoản đăng nhập *</label>
+                                    <input type="text" id="p1-username" required placeholder="VD: anhkhoib91" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Mật khẩu *</label>
+                                    <input type="password" id="p1-password" required placeholder="Nhập mật khẩu..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
+                            </button>
+                        </form>
+                    </div>
+                `;
+            } else if (sec === 'notebook') {
+                const dayKey = session.portal1.notebookDay;
+                const nb = appData.notebooks[dayKey];
+                html += `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-50/70">
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-calendar-days text-blue-600"></i> Mục 2: Thời khóa biểu & Sổ báo bài
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-1">Cập nhật bởi: <strong class="text-slate-700">${nb.updatedBy}</strong> (${nb.updatedAt})</p>
+                            </div>
+                            <div class="inline-flex bg-slate-200/80 p-1 rounded-xl self-start">
+                                <button type="button" onclick="setPortal1NotebookDay('today')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition ${dayKey === 'today' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                                    Hôm nay
+                                </button>
+                                <button type="button" onclick="setPortal1NotebookDay('tomorrow')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition ${dayKey === 'tomorrow' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                                    Ngày mai
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-5 sm:p-6">
+                            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-2 text-sm font-bold text-indigo-700 bg-indigo-50 px-3.5 py-1.5 rounded-xl border border-indigo-100">
+                                    <i class="fa-regular fa-calendar"></i> ${nb.dateLabel} • ${appData.className} - ${appData.schoolName}
+                                </span>
+                                <span class="text-xs text-slate-500 font-medium">${nb.entries.length} tiết học</span>
+                            </div>
+
+                            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                            <th class="py-3.5 px-4 font-bold w-24">Tiết</th>
+                                            <th class="py-3.5 px-4 font-bold w-40">Môn học</th>
+                                            <th class="py-3.5 px-4 font-bold w-44">Giáo viên</th>
+                                            <th class="py-3.5 px-4 font-bold">Sổ báo bài / Bài tập về nhà</th>
+                                            <th class="py-3.5 px-4 font-bold">Chuẩn bị & Ghi chú</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-sm">
+                                        ${nb.entries.map(row => `
+                                            <tr class="hover:bg-blue-50/40 transition">
+                                                <td class="py-3.5 px-4 font-bold text-blue-600 whitespace-nowrap">${row.period}</td>
+                                                <td class="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">${row.subject}</td>
+                                                <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${row.teacher || '—'}</td>
+                                                <td class="py-3.5 px-4 text-slate-700 font-medium">${row.homework}</td>
+                                                <td class="py-3.5 px-4">
+                                                    ${row.note ? `<span class="inline-block bg-amber-50 text-amber-800 border border-amber-200 text-xs px-2.5 py-1 rounded-lg font-medium">${row.note}</span>` : '<span class="text-slate-300 text-xs">—</span>'}
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (sec === 'rewards') {
+                const scope = session.portal1.rewardScope;
+                const filteredRewards = appData.rewards.filter(r => scope === 'all' || r.scope === scope);
+                const individualList = appData.rewards.filter(r => r.scope === 'individual');
+                const collectiveList = appData.rewards.filter(r => r.scope === 'collective');
+
+                html += `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-trophy text-amber-500"></i> Mục 3: Khen thưởng tuần (Cá nhân học sinh & Tập thể lớp)
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-1">Tuyên dương thành tích cá nhân và tập thể ${appData.className} - ${appData.schoolName}</p>
+                            </div>
+                            <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start flex-wrap gap-1">
+                                <button type="button" onclick="setPortal1RewardScope('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${scope === 'all' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600'}">
+                                    Tất cả (${appData.rewards.length})
+                                </button>
+                                <button type="button" onclick="setPortal1RewardScope('individual')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${scope === 'individual' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600'}">
+                                    Cá nhân học sinh (${individualList.length})
+                                </button>
+                                <button type="button" onclick="setPortal1RewardScope('collective')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${scope === 'collective' ? 'bg-white text-amber-700 shadow-sm' : 'text-slate-600'}">
+                                    Tập thể lớp (${collectiveList.length})
+                                </button>
+                            </div>
+                        </div>
+
+                        ${filteredRewards.length === 0 ? `
+                            <div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                                <i class="fa-solid fa-award text-3xl text-slate-300 mb-2"></i>
+                                <p class="font-semibold text-slate-600">Chưa có mục khen thưởng nào trong nhóm này.</p>
+                            </div>
+                        ` : `
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ${filteredRewards.map(rw => {
+                                    const isCollective = rw.scope === 'collective';
+                                    return `
+                                        <div class="rounded-2xl border ${isCollective ? 'border-amber-300 bg-gradient-to-br from-amber-50 to-yellow-50/40' : 'border-slate-200 bg-white'} p-5 shadow-sm flex flex-col justify-between card-hover">
+                                            <div>
+                                                <div class="flex items-center justify-between gap-2 mb-3">
+                                                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${isCollective ? 'bg-amber-500 text-white' : 'bg-blue-100 text-blue-700'}">
+                                                        <i class="fa-solid ${isCollective ? 'fa-users' : 'fa-user-check'} mr-1"></i> ${isCollective ? 'Tập thể lớp' : 'Cá nhân học sinh'}
+                                                    </span>
+                                                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">${rw.points}</span>
+                                                </div>
+                                                <h4 class="font-bold text-slate-800 text-base">${rw.studentName}</h4>
+                                                <p class="text-sm font-semibold text-indigo-700 mt-1">${rw.title}</p>
+                                                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${rw.detail}</p>
+                                            </div>
+                                            <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-400">
+                                                <span>${rw.weekLabel}</span>
+                                                <span>${rw.author}</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            } else if (sec === 'violations') {
+                html += `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> Mục 4: Danh sách những bạn học sinh vi phạm trong ngày
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-1">Theo dõi nề nếp học tập & kỷ luật trong ngày của ${appData.className}</p>
+                            </div>
+                            <span class="bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-full self-start">
+                                ${appData.violations.length} ghi nhận hôm nay
+                            </span>
+                        </div>
+
+                        ${appData.violations.length === 0 ? `
+                            <div class="text-center py-12 bg-emerald-50/60 rounded-2xl border border-emerald-100">
+                                <i class="fa-solid fa-face-smile-beam text-4xl text-emerald-500 mb-2"></i>
+                                <p class="font-bold text-emerald-800">Hôm nay chưa có học sinh nào vi phạm được ghi nhận!</p>
+                            </div>
+                        ` : `
+                            <div class="space-y-3">
+                                ${appData.violations.map(vl => `
+                                    <div class="p-4 rounded-2xl border border-rose-100 bg-rose-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                        <div class="flex items-start gap-3.5">
+                                            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                                <i class="fa-solid fa-user-xmark"></i>
+                                            </div>
+                                            <div>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <h4 class="font-bold text-slate-800 text-base">${vl.studentName}</h4>
+                                                    <span class="text-xs font-semibold bg-rose-600 text-white px-2.5 py-0.5 rounded-full">${vl.violationType}</span>
+                                                    ${vl.resolved ? `<span class="text-xs font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">Đã khắc phục</span>` : ''}
+                                                </div>
+                                                <p class="text-sm text-slate-700 mt-1">${vl.note}</p>
+                                                <p class="text-xs text-slate-400 mt-1.5">Thời điểm: ${vl.periodOrTime} • Ghi nhận bởi: ${vl.author}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+
+            return html;
+        }
+
+        // =====================================================================
+        // 4. PHẦN 2: GIÁO VIÊN CHỦ NHIỆM
+        // =====================================================================
+        function setPortal2Tab(tab) {
+            session.portal2.activeTab = tab;
+            renderApp();
+        }
+
+        function setPortal2NotebookDay(day) {
+            session.portal2.notebookDay = day;
+            renderApp();
+        }
+
+        function fillDemoTeacher() {
+            const u = document.getElementById('t-username');
+            const p = document.getElementById('t-password');
+            if (u && p) {
+                u.value = "Bùi Thị Thanh";
+                p.value = "123";
+            }
+        }
+
+        function handleLoginTeacher(e) {
+            e.preventDefault();
+            const user = document.getElementById('t-username').value.trim();
+            const pass = document.getElementById('t-password').value.trim();
+            if (user.toLowerCase() === appData.teacher.username.toLowerCase() && pass === appData.teacher.password) {
+                session.portal2.loggedIn = true;
+                session.portal2.activeTab = 'home';
+                showToast(`Chào mừng ${appData.teacher.fullName} đã đăng nhập!`, "success");
+                renderApp();
+            } else {
+                showToast("Tài khoản hoặc mật khẩu Giáo viên chủ nhiệm không đúng!", "error");
+            }
+        }
+
+        function logoutTeacher() {
+            session.portal2.loggedIn = false;
+            session.portal2.activeTab = 'home';
+            showToast("Đã đăng xuất khỏi trang Giáo viên chủ nhiệm.", "info");
+            renderApp();
+        }
+
+        function assignOfficerRole(studentId, newRole) {
+            const idx = appData.students.findIndex(s => s.id === studentId);
+            if (idx === -1) return;
+            appData.students[idx].officerRole = newRole ? newRole : null;
+            saveAppData();
+            const st = appData.students[idx];
+            if (newRole) {
+                showToast(`Đã phân quyền "${newRole}" cho ${st.studentName}!`, "success");
+            } else {
+                showToast(`Đã hủy quyền Ban cán sự của ${st.studentName}.`, "info");
+            }
+            renderApp();
+        }
+
+        function openAddStudentModal() {
+            document.getElementById('modal-title').innerText = "Thêm học sinh mới - Lớp 9/1";
+            document.getElementById('edit-student-id').value = "";
+            document.getElementById('input-student-name').value = "";
+            document.getElementById('input-parent-name').value = "";
+            document.getElementById('input-student-user').value = "";
+            document.getElementById('input-student-pass').value = "";
+            document.getElementById('input-student-role').value = "";
+            document.getElementById('student-modal').classList.remove('hidden');
+        }
+
+        function openEditStudentModal(studentId) {
+            const st = appData.students.find(s => s.id === studentId);
+            if (!st) return;
+            document.getElementById('modal-title').innerText = "Chỉnh sửa thông tin học sinh";
+            document.getElementById('edit-student-id').value = st.id;
+            document.getElementById('input-student-name').value = st.studentName;
+            document.getElementById('input-parent-name').value = st.parentName;
+            document.getElementById('input-student-user').value = st.username;
+            document.getElementById('input-student-pass').value = st.password;
+            document.getElementById('input-student-role').value = st.officerRole || "";
+            document.getElementById('student-modal').classList.remove('hidden');
+        }
+
+        function closeStudentModal() {
+            document.getElementById('student-modal').classList.add('hidden');
+        }
+
+        function saveStudentForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-student-id').value;
+            const studentName = document.getElementById('input-student-name').value.trim();
+            const parentName = document.getElementById('input-parent-name').value.trim();
+            const username = document.getElementById('input-student-user').value.trim();
+            const password = document.getElementById('input-student-pass').value.trim();
+            const rawRole = document.getElementById('input-student-role').value;
+            const officerRole = rawRole ? rawRole : null;
+
+            if (id) {
+                const idx = appData.students.findIndex(s => s.id === id);
+                if (idx !== -1) {
+                    appData.students[idx] = {
+                        ...appData.students[idx],
+                        studentName,
+                        parentName,
+                        username,
+                        password,
+                        officerRole
+                    };
+                    showToast(`Đã cập nhật thông tin học sinh ${studentName}!`, "success");
+                }
+            } else {
+                appData.students.push({
+                    id: 'stu-' + Date.now(),
+                    studentName,
+                    parentName,
+                    username,
+                    password,
+                    officerRole,
+                    parentViewedToday: false,
+                    parentViewedAt: null,
+                    studentViewedToday: false,
+                    studentViewedAt: null
+                });
+                showToast(`Đã thêm học sinh ${studentName} vào ${appData.className}!`, "success");
+            }
+            saveAppData();
+            closeStudentModal();
+            renderApp();
+        }
+
+        function deleteStudent(studentId) {
+            const st = appData.students.find(s => s.id === studentId);
+            if (!st) return;
+            appData.students = appData.students.filter(s => s.id !== studentId);
+            saveAppData();
+            showToast(`Đã xóa học sinh ${st.studentName} khỏi danh sách lớp.`, "warning");
+            renderApp();
+        }
+
+        function renderPortal2() {
+            if (!session.portal2.loggedIn) {
+                return `
+                    <div class="max-w-md mx-auto mt-6 bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                        <div class="bg-gradient-to-r from-indigo-700 to-slate-800 p-6 text-white text-center">
+                            <div class="w-14 h-14 rounded-2xl bg-white/15 mx-auto flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-chalkboard-user text-2xl"></i>
+                            </div>
+                            <span class="text-xs font-semibold bg-white/15 px-3 py-0.5 rounded-full">${appData.schoolName} • ${appData.className}</span>
+                            <h2 class="text-xl font-bold mt-2">Phần 2: Giáo viên chủ nhiệm</h2>
+                            <p class="text-indigo-200 text-xs mt-1">${appData.teacher.fullName}</p>
+                        </div>
+                        <form onsubmit="handleLoginTeacher(event)" class="p-6 space-y-4">
+                            <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 flex items-center justify-between gap-2">
+                                <span class="text-xs text-indigo-900 font-medium">Tài khoản: <strong>Bùi Thị Thanh</strong> • MK: <strong>123</strong></span>
+                                <button type="button" onclick="fillDemoTeacher()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg font-medium transition shrink-0">Điền nhanh</button>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tài khoản *</label>
+                                <input type="text" id="t-username" required placeholder="Nhập tài khoản Giáo viên chủ nhiệm..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Mật khẩu *</label>
+                                <input type="password" id="t-password" required placeholder="Nhập mật khẩu..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">
+                                Đăng nhập Giáo viên chủ nhiệm
+                            </button>
+                        </form>
+                    </div>
+                `;
+            }
+
+            const tab = session.portal2.activeTab;
+            const totalStudents = appData.students.length;
+            const parentViewedCount = appData.students.filter(s => s.parentViewedToday).length;
+            const studentViewedCount = appData.students.filter(s => s.studentViewedToday).length;
+            const officersCount = appData.students.filter(s => Boolean(s.officerRole)).length;
+            const parentPercent = totalStudents > 0 ? Math.round((parentViewedCount / totalStudents) * 100) : 0;
+
+            let html = `
+                <!-- Teacher Header -->
+                <div class="bg-gradient-to-r from-slate-800 via-indigo-900 to-slate-800 rounded-2xl p-6 text-white shadow-lg mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-semibold px-3 py-1 rounded-full mb-2">
+                                <i class="fa-solid fa-shield-halved"></i> ${appData.schoolName} • ${appData.className}
+                            </span>
+                            <h2 class="text-2xl font-bold">${appData.teacher.fullName}</h2>
+                            <p class="text-slate-300 text-xs mt-1">${appData.teacher.roleLabel}</p>
+                        </div>
+                        <button type="button" onclick="logoutTeacher()" class="self-start md:self-auto bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 border border-white/15">
+                            <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+                        </button>
+                    </div>
+
+                    <!-- 5 Sections Sub-navigation -->
+                    <div class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-white/10">
+                        <button type="button" onclick="setPortal2Tab('home')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${tab === 'home' ? 'bg-white text-indigo-900 shadow-md' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">
+                            <i class="fa-solid fa-house"></i> 1. Trang chủ
+                        </button>
+                        <button type="button" onclick="setPortal2Tab('login_info')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${tab === 'login_info' ? 'bg-white text-indigo-900 shadow-md' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">
+                            <i class="fa-solid fa-id-badge"></i> 2. Thông tin đăng nhập
+                        </button>
+                        <button type="button" onclick="setPortal2Tab('students')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${tab === 'students' ? 'bg-white text-indigo-900 shadow-md' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">
+                            <i class="fa-solid fa-users-gear"></i> 3. Quản lý HS & Phân quyền BCS
+                        </button>
+                        <button type="button" onclick="setPortal2Tab('daily_records')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${tab === 'daily_records' ? 'bg-white text-indigo-900 shadow-md' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">
+                            <i class="fa-solid fa-book-bookmark"></i> 4. Sổ báo bài, Khen thưởng & Vi phạm
+                        </button>
+                        <button type="button" onclick="setPortal2Tab('parent_views')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${tab === 'parent_views' ? 'bg-white text-indigo-900 shadow-md' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">
+                            <i class="fa-solid fa-eye"></i> 5. Phụ huynh đã xem (${parentViewedCount}/${totalStudents})
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            if (tab === 'home') {
+                html += `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400 uppercase">Sĩ số ${appData.className}</span>
+                                <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-user-graduate"></i></span>
+                            </div>
+                            <p class="text-2xl font-extrabold text-slate-800 mt-2">${totalStudents} <span class="text-xs font-normal text-slate-500">học sinh</span></p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400 uppercase">Phụ huynh đã xem</span>
+                                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-check-double"></i></span>
+                            </div>
+                            <p class="text-2xl font-extrabold text-emerald-600 mt-2">${parentViewedCount}/${totalStudents} <span class="text-xs font-normal text-slate-500">(${parentPercent}%)</span></p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400 uppercase">Ban cán sự</span>
+                                <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-user-shield"></i></span>
+                            </div>
+                            <p class="text-2xl font-extrabold text-indigo-600 mt-2">${officersCount} <span class="text-xs font-normal text-slate-500">cán sự</span></p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400 uppercase">HS đã xem hôm nay</span>
+                                <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-book-open-reader"></i></span>
+                            </div>
+                            <p class="text-2xl font-extrabold text-sky-600 mt-2">${studentViewedCount}/${totalStudents} <span class="text-xs font-normal text-slate-500">học sinh</span></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                            <h3 class="font-bold text-slate-800 text-base mb-4">Biểu đồ theo dõi ${appData.className} - ${appData.schoolName}</h3>
+                            <div class="h-64">
+                                <canvas id="teacherOverviewChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div onclick="setPortal2Tab('students')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 card-hover">
+                                <h4 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-users-gear text-indigo-600"></i> Quản lý HS & Phân quyền BCS</h4>
+                                <p class="text-xs text-slate-500 mt-1">Thêm, sửa, xóa học sinh và phân quyền Lớp Trưởng, Lớp Phó Học Tập, Lớp Phó Kĩ Luật.</p>
+                            </div>
+                            <div onclick="setPortal2Tab('daily_records')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 card-hover">
+                                <h4 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-blue-600"></i> Sổ báo bài, Khen thưởng & Vi phạm</h4>
+                                <p class="text-xs text-slate-500 mt-1">Xem sổ báo bài hôm nay & ngày mai, khen thưởng tuần và vi phạm hôm nay.</p>
+                            </div>
+                            <div onclick="setPortal2Tab('parent_views')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 card-hover">
+                                <h4 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-eye text-emerald-600"></i> Phụ huynh đã xem hằng ngày</h4>
+                                <p class="text-xs text-slate-500 mt-1">Kiểm tra danh sách phụ huynh đã xác nhận xem kèm thời gian cụ thể.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'login_info') {
+                html += `
+                    <div class="max-w-xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-id-badge text-indigo-600"></i> 2. Thông tin phiên đăng nhập Giáo viên chủ nhiệm
+                        </h3>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-sm">
+                            <p><span class="text-slate-500">Họ và tên:</span> <strong>${appData.teacher.fullName}</strong></p>
+                            <p><span class="text-slate-500">Tên tài khoản:</span> <strong>${appData.teacher.username}</strong></p>
+                            <p><span class="text-slate-500">Trường & Lớp:</span> <strong>${appData.schoolName} • ${appData.className}</strong></p>
+                        </div>
+                        <button type="button" onclick="logoutTeacher()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition">
+                            <i class="fa-solid fa-right-from-bracket mr-1"></i> Đăng xuất khỏi tài khoản GVCN
+                        </button>
+                    </div>
+                `;
+            } else if (tab === 'students') {
+                html += `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">3. Quản lý danh sách học sinh & phân quyền Ban cán sự</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Danh sách hiện tại: <strong>${appData.students.length}</strong> học sinh • ${appData.className} - ${appData.schoolName}</p>
+                            </div>
+                            <button type="button" onclick="openAddStudentModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 self-start">
+                                <i class="fa-solid fa-plus"></i> Thêm học sinh
+                            </button>
+                        </div>
+
+                        ${appData.students.length === 0 ? `
+                            <div class="p-10 text-center">
+                                <p class="font-bold text-slate-700">Chưa có học sinh nào trong danh sách.</p>
+                                <button type="button" onclick="openAddStudentModal()" class="mt-3 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-semibold">Thêm học sinh mới</button>
+                            </div>
+                        ` : `
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                            <th class="py-3.5 px-4 font-bold">STT</th>
+                                            <th class="py-3.5 px-4 font-bold">Họ và tên Học sinh</th>
+                                            <th class="py-3.5 px-4 font-bold">Phụ huynh</th>
+                                            <th class="py-3.5 px-4 font-bold">Tài khoản / MK</th>
+                                            <th class="py-3.5 px-4 font-bold">Phân quyền Ban cán sự</th>
+                                            <th class="py-3.5 px-4 font-bold text-right">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-sm">
+                                        ${appData.students.map((st, idx) => `
+                                            <tr class="hover:bg-slate-50/80 transition">
+                                                <td class="py-3.5 px-4 text-slate-500 font-medium">${idx + 1}</td>
+                                                <td class="py-3.5 px-4 font-bold text-slate-800">${st.studentName}</td>
+                                                <td class="py-3.5 px-4 text-slate-600">${st.parentName}</td>
+                                                <td class="py-3.5 px-4">
+                                                    <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-xs font-mono">${st.username} / ${st.password}</span>
+                                                </td>
+                                                <td class="py-3.5 px-4">
+                                                    <select onchange="assignOfficerRole('${st.id}', this.value)" class="px-3 py-1.5 rounded-xl border text-xs font-semibold outline-none transition ${st.officerRole ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'bg-white border-slate-200 text-slate-600'}">
+                                                        <option value="" ${!st.officerRole ? 'selected' : ''}>Không phân quyền</option>
+                                                        <option value="Lớp Trưởng" ${st.officerRole === 'Lớp Trưởng' ? 'selected' : ''}>Lớp Trưởng</option>
+                                                        <option value="Lớp Phó Học Tập" ${st.officerRole === 'Lớp Phó Học Tập' ? 'selected' : ''}>Lớp Phó Học Tập</option>
+                                                        <option value="Lớp Phó Kĩ Luật" ${st.officerRole === 'Lớp Phó Kĩ Luật' ? 'selected' : ''}>Lớp Phó Kĩ Luật</option>
+                                                    </select>
+                                                </td>
+                                                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                                    <button type="button" onclick="openEditStudentModal('${st.id}')" title="Sửa" class="text-blue-600 hover:bg-blue-50 p-2 rounded-lg transition"><i class="fa-solid fa-pen-to-square"></i></button>
+                                                    <button type="button" onclick="deleteStudent('${st.id}')" title="Xóa" class="text-rose-600 hover:bg-rose-50 p-2 rounded-lg transition"><i class="fa-solid fa-trash"></i></button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `}
+                    </div>
+                `;
+            } else if (tab === 'daily_records') {
+                const nbDay = session.portal2.notebookDay;
+                const nbData = appData.notebooks[nbDay];
+                html += `
+                    <div class="space-y-6">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                        <i class="fa-solid fa-book-open text-blue-600"></i> 4. Sổ báo bài (${nbData.dateLabel})
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">Cập nhật bởi: <strong>${nbData.updatedBy}</strong> (${nbData.updatedAt})</p>
+                                </div>
+                                <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start">
+                                    <button type="button" onclick="setPortal2NotebookDay('today')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${nbDay === 'today' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600'}">Hôm nay</button>
+                                    <button type="button" onclick="setPortal2NotebookDay('tomorrow')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${nbDay === 'tomorrow' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600'}">Ngày mai</button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                                <table class="w-full text-left border-collapse text-sm">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                            <th class="py-3 px-4">Tiết</th>
+                                            <th class="py-3 px-4">Môn học</th>
+                                            <th class="py-3 px-4">Sổ báo bài / BTVN</th>
+                                            <th class="py-3 px-4">Chuẩn bị & Ghi chú</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        ${nbData.entries.map(row => `
+                                            <tr>
+                                                <td class="py-3 px-4 font-bold text-blue-600 whitespace-nowrap">${row.period}</td>
+                                                <td class="py-3 px-4 font-semibold text-slate-800 whitespace-nowrap">${row.subject}</td>
+                                                <td class="py-3 px-4 text-slate-700">${row.homework}</td>
+                                                <td class="py-3 px-4 text-xs text-amber-800">${row.note || '—'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-trophy text-amber-500"></i> Danh sách Khen thưởng tuần (${appData.rewards.length})
+                                </h3>
+                                <div class="space-y-3">
+                                    ${appData.rewards.map(rw => `
+                                        <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/80">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="font-bold text-slate-800 text-sm">${rw.studentName}</span>
+                                                <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">${rw.points}</span>
+                                            </div>
+                                            <p class="text-xs font-semibold text-indigo-700 mt-1">${rw.title}</p>
+                                            <p class="text-xs text-slate-600 mt-0.5">${rw.detail}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> Danh sách Vi phạm trong ngày (${appData.violations.length})
+                                </h3>
+                                <div class="space-y-3">
+                                    ${appData.violations.map(vl => `
+                                        <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="font-bold text-slate-800 text-sm">${vl.studentName}</span>
+                                                <span class="text-xs font-bold text-white bg-rose-600 px-2 py-0.5 rounded">${vl.violationType}</span>
+                                            </div>
+                                            <p class="text-xs text-slate-600 mt-1">${vl.note}</p>
+                                            <p class="text-[11px] text-slate-400 mt-1">${vl.periodOrTime} • ${vl.author}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'parent_views') {
+                html += `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">5. Danh sách phụ huynh đã vào xem sổ báo bài, khen thưởng, vi phạm hằng ngày</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Thống kê ${appData.className} - ${appData.schoolName}</p>
+                            </div>
+                            <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3.5 py-2 rounded-xl self-start">
+                                Phụ huynh đã xem: ${parentViewedCount}/${totalStudents} (${parentPercent}%)
+                            </span>
+                        </div>
+
+                        <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden mb-6">
+                            <div class="bg-emerald-500 h-full transition-all duration-500" style="width: ${parentPercent}%"></div>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                        <th class="py-3.5 px-4">Phụ huynh</th>
+                                        <th class="py-3.5 px-4">Học sinh</th>
+                                        <th class="py-3.5 px-4">Trạng thái Phụ huynh xem</th>
+                                        <th class="py-3.5 px-4">Thời gian PH xác nhận</th>
+                                        <th class="py-3.5 px-4">Trạng thái HS xem</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${appData.students.map(st => `
+                                        <tr class="hover:bg-slate-50/70">
+                                            <td class="py-3.5 px-4 font-bold text-slate-800">${st.parentName}</td>
+                                            <td class="py-3.5 px-4 text-slate-700 font-medium">${st.studentName}</td>
+                                            <td class="py-3.5 px-4">
+                                                ${st.parentViewedToday ? `
+                                                    <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">
+                                                        <i class="fa-solid fa-circle-check"></i> Đã xem
+                                                    </span>
+                                                ` : `
+                                                    <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full">
+                                                        <i class="fa-regular fa-clock"></i> Chưa xem
+                                                    </span>
+                                                `}
+                                            </td>
+                                            <td class="py-3.5 px-4 text-xs text-slate-600">
+                                                ${st.parentViewedAt || '—'}
+                                            </td>
+                                            <td class="py-3.5 px-4 text-xs">
+                                                ${st.studentViewedToday
+                                                    ? `<span class="text-blue-700 font-semibold"><i class="fa-solid fa-check mr-1"></i>Đã xem (${st.studentViewedAt || 'Hôm nay'})</span>`
+                                                    : `<span class="text-slate-400">Chưa xác nhận</span>`}
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                  
